@@ -137,7 +137,9 @@ input[type=range]{width:100%;height:44px;accent-color:#c79a4b;cursor:pointer}
 .mirror .mirror-seats{position:absolute;left:8px;right:8px;bottom:0;height:17px;border-radius:7px 7px 0 0;opacity:.95;
   background:repeating-linear-gradient(90deg,#1d2a38 0 32px,#0f1822 32px 42px);box-shadow:inset 0 3px 0 rgba(255,255,255,.07)}
 .mirror-face{position:absolute;right:16px;bottom:0;width:70px;height:56px;opacity:.95;z-index:1;overflow:hidden}
-.mirror.avoid{transform:translateX(-192px)}
+/* 乘客出現時後照鏡左移避讓到站牌上方；乘客在右側車門區，
+   後照鏡不遮擋立繪頭部與招牌特徵 */
+.mirror.avoid{transform:translateX(-300px)}
 .mirror.void{background:linear-gradient(180deg,#4a1d16,#2a100c 70%,#180806)}
 .blind{position:absolute;z-index:5;border-radius:50%;border:3px solid #0a0c0e;outline:1px solid #454e55;pointer-events:none;
   background:radial-gradient(circle at 35% 30%,#46586a,#16212e 62%,#0a1118);
@@ -150,11 +152,17 @@ input[type=range]{width:100%;height:44px;accent-color:#c79a4b;cursor:pointer}
 .handrail{position:absolute;top:0;bottom:0;right:25.6%;width:8px;z-index:5;pointer-events:none;border-radius:4px;
   background:linear-gradient(90deg,#141a20,#7e8b94 42%,#39424a 68%,#0d1216);
   box-shadow:2px 0 8px rgba(0,0,0,.65),inset 0 0 0 1px rgba(0,0,0,.5)}
-.mirror-face img{width:175%;height:290%;object-fit:cover;object-position:50% 0;display:block;position:relative;left:-38%;transform:scaleX(-1);mix-blend-mode:screen;filter:saturate(.7) brightness(1.08) contrast(1.05);
+.mirror-face img{width:175%;height:290%;object-fit:cover;object-position:50% 0;display:block;position:relative;left:-38%;transform:scaleX(-1);filter:saturate(.7) brightness(1.08) contrast(1.05);
   -webkit-mask-image:linear-gradient(180deg,#000 78%,transparent);mask-image:linear-gradient(180deg,#000 78%,transparent)}
+/* SCP-513 主體（牛鈴）位於原圖下半部（可見框上緣 0.4022），
+   通用鏡中裁切只會顯示上半部透明區；專屬裁切把牛鈴完整帶進鏡面 */
+.mirror-face img[data-char="SCP-513"]{width:112%;height:168%;left:5%;top:-22%;object-position:50% 100%;
+  filter:saturate(.92) brightness(1.45) contrast(1.08) drop-shadow(0 3px 5px rgba(0,0,0,.75))}
 .mirror.alarm{box-shadow:0 0 0 2px rgba(168,58,50,.7),0 0 26px rgba(168,58,50,.45),inset 0 0 22px rgba(0,0,0,.75)}
 
-.windshield{position:relative;height:min(40dvh,440px);min-height:300px;overflow:hidden;background:#070b10}
+/* container-type:size 讓立繪能用 cqw/cqh 同時受寬度區與高度上限約束，
+   不同視窗長寬比下人物可見框都落在站位區內（見 .passenger 與 CHAR_FIT） */
+.windshield{position:relative;height:min(40dvh,440px);min-height:300px;overflow:hidden;background:#070b10;container-type:size}
 .windshield .scenery{position:absolute;inset:0}
 .windshield .scenery img{width:100%;height:100%;object-fit:cover;object-position:50% 55%;display:block;filter:saturate(.88) contrast(1.05) brightness(.97);animation:stopfade .65s ease both}
 @keyframes stopfade{from{opacity:.25;transform:scale(1.045)}to{opacity:1;transform:scale(1)}}
@@ -185,7 +193,9 @@ input[type=range]{width:100%;height:44px;accent-color:#c79a4b;cursor:pointer}
   background:radial-gradient(60% 100% at 30% 100%,rgba(185,200,214,.2),transparent 70%),radial-gradient(55% 100% at 75% 100%,rgba(185,200,214,.16),transparent 70%);
   animation:fogdrift 9s ease-in-out infinite alternate}
 @keyframes fogdrift{from{transform:translateX(-2%)}to{transform:translateX(2%)}}
-.signpost{position:absolute;right:28%;bottom:8%;z-index:6;text-align:center;transform:rotate(-.6deg);
+/* 站牌靠左：右緣約在擋風玻璃 x41%，留在左側擋風玻璃區；
+   乘客在右側車門區，兩者不重疊、不壓站牌文字 */
+.signpost{position:absolute;right:59%;bottom:8%;text-align:center;transform:rotate(-.6deg);
   filter:drop-shadow(0 12px 18px rgba(0,0,0,.8))}
 .signpost .pole{width:8px;height:96px;margin:0 auto;position:relative;
   background:linear-gradient(90deg,#1c2226,#6b767e 45%,#2a3136 80%);box-shadow:2px 0 5px rgba(0,0,0,.6)}
@@ -201,22 +211,32 @@ input[type=range]{width:100%;height:44px;accent-color:#c79a4b;cursor:pointer}
 .signpost.abandoned{transform:rotate(-3.4deg)}
 .signpost.abandoned .sign{background:linear-gradient(180deg,#c9bda0,#a39374);color:#1c242a}
 .signpost.abandoned .sign::before{background:linear-gradient(90deg,#5d4a3a,#77604a 55%,#5d4a3a)}
-.passenger{position:absolute;z-index:6;transition:opacity .65s ease}
-.passenger::before{content:"";position:absolute;left:12%;right:12%;bottom:0;height:30px;border-radius:50%;
-  background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.72),transparent 72%);filter:blur(3px)}
-.passenger img{height:100%;width:auto;display:block;position:relative;mix-blend-mode:screen;
-  filter:saturate(.84) contrast(1.06) brightness(1.04);
-  -webkit-mask-image:radial-gradient(82% 92% at 50% 46%,#000 76%,transparent 99%);
-  mask-image:radial-gradient(82% 92% at 50% 46%,#000 76%,transparent 99%)}
-.passenger.spot-door{right:6%;bottom:-1%;height:84%}
-.passenger.spot-aisle{right:17%;bottom:1.5%;height:81%}
-.passenger.spot-outside{right:46%;bottom:0;height:82%}
-.passenger.spot-outside.tall{height:95%;bottom:-2%;right:calc(29.5% + 214px)}
-.passenger.spot-aisle.tall{height:90%;bottom:1%;right:15%}
-.passenger.short{height:70%}
-.passenger.low{height:56%}
-.passenger.approach img{filter:saturate(.8) contrast(1.1) brightness(1.16)}
-.passenger.approach::before{background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.85),transparent 72%)}
+/* 乘客立繪：已去背（透明底），清晰不透明，不用混色、不羽化本體，無黑色矩形。
+   一律站在右側車門玻璃區（黃色區域）內，圖層在門框/玻璃/雨絲/柱子/椅背之上
+   （z-index:8；dim/shadow/後照鏡仍在更上層做演出）。實際位置與大小由
+   layoutPassenger() 依車門區實際尺寸與 CHAR_FIT 可見框計算置中，
+   人物完整落在車門區內，不被門框或畫面邊緣裁切。
+   只有特殊角色（.ghostly：座敷童子/惡意APP/不可記錄/守候者）半透明；
+   場景型（.panel：2521/3008）以框景面板呈現。 */
+.passenger{position:absolute;z-index:8;right:2%;bottom:0;width:22%;pointer-events:none;--bl:0;--tx:0}
+.passenger::before{content:"";position:absolute;bottom:-1%;height:34px;border-radius:50%;
+  left:calc(var(--bl)*100% + 4%);right:calc(var(--tx)*100% + 4%);
+  background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.62),transparent 72%);filter:blur(4px)}
+.passenger.panel::before{display:none}
+.passenger img{width:100%;height:auto;display:block;position:relative;opacity:1;
+  transition:opacity .65s ease;
+  filter:saturate(.97) contrast(1.04) brightness(1.08) drop-shadow(0 12px 16px rgba(0,0,0,.55))}
+.passenger.ghostly img{opacity:.55;
+  filter:saturate(.85) contrast(1.02) brightness(1.18) drop-shadow(0 10px 22px rgba(160,200,225,.28))}
+.passenger.panel img{height:100%;object-fit:cover;border-radius:10px;
+  border:2px solid rgba(190,215,230,.38);
+  box-shadow:0 14px 30px rgba(0,0,0,.65),inset 0 0 0 1px rgba(0,0,0,.6);
+  filter:saturate(.92) contrast(1.04) brightness(1.02)}
+.passenger.panel.ghostly img{opacity:.82}
+.passenger.approach img{filter:saturate(.95) contrast(1.07) brightness(1.18) drop-shadow(0 14px 20px rgba(0,0,0,.65))}
+.passenger.ghostly.approach img{opacity:.68;
+  filter:saturate(.88) contrast(1.04) brightness(1.26) drop-shadow(0 10px 24px rgba(160,200,225,.36))}
+.passenger.approach::before{background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.82),transparent 72%)}
 .door-frame{position:absolute;top:0;right:0;bottom:0;width:26%;z-index:5;pointer-events:none;
   border-left:8px solid #10161b;box-shadow:inset 2px 0 0 rgba(255,255,255,.07),inset 0 0 0 2px #04060a;
   background:linear-gradient(90deg,rgba(160,195,222,.06),transparent 42%)}
@@ -225,7 +245,7 @@ input[type=range]{width:100%;height:44px;accent-color:#c79a4b;cursor:pointer}
 .door-frame::before{left:46%}.door-frame::after{right:5px}
 .door-frame .door-rail{position:absolute;left:0;right:0;top:56%;height:9px;
   background:linear-gradient(180deg,#2b343b,#0d1216);box-shadow:0 1px 0 rgba(255,255,255,.07),0 2px 6px rgba(0,0,0,.6)}
-.seatbacks{position:absolute;right:-14px;bottom:-24px;z-index:8;display:flex;gap:9px;pointer-events:none}
+.seatbacks{position:absolute;right:-14px;bottom:-24px;z-index:7;display:flex;gap:9px;pointer-events:none}
 .seatbacks i{display:block;width:86px;height:96px;border-radius:16px 16px 6px 6px;border:2px solid #06090c;
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 3px,transparent 3px 6px),
              linear-gradient(180deg,#26333f,#141e28 70%);
@@ -300,7 +320,7 @@ input[type=range]{width:100%;height:44px;accent-color:#c79a4b;cursor:pointer}
 @media(max-width:640px){.codex-grid{grid-template-columns:repeat(3,1fr)}}
 .cell{background:#0b0e10;border:1px solid var(--line);border-radius:10px;padding:8px 6px 9px;text-align:center;position:relative;overflow:hidden;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 20px rgba(0,0,0,.45)}
-.cell img{height:124px;width:100%;object-fit:cover;object-position:50% 16%;display:block;border-radius:6px;filter:saturate(.85) contrast(1.05)}
+.cell img{background:#04060a;height:124px;width:100%;object-fit:cover;object-position:50% 16%;display:block;border-radius:6px;filter:saturate(.85) contrast(1.05)}
 .cell .cn{font-weight:900;font-size:14.5px;letter-spacing:.05em;margin-top:7px}
 .cell .co{color:var(--dim);font-size:11px}
 .cell .dots{display:flex;gap:4px;justify-content:center;margin-top:6px}
@@ -312,7 +332,7 @@ input[type=range]{width:100%;height:44px;accent-color:#c79a4b;cursor:pointer}
 .detail h3{font-size:24px;letter-spacing:.08em}
 .detail .meta{color:var(--dim);font-size:13px}
 .detail .rule-line{background:linear-gradient(180deg,rgba(44,37,21,.9),rgba(29,24,15,.92));border:1px solid #57451f;color:#e9dbb2;border-radius:8px;padding:11px 15px;font-weight:700;margin:11px 0}
-.detail-img{float:right;width:158px;height:228px;object-fit:cover;object-position:50% 14%;border-radius:8px;border:1px solid #363e44;margin:0 0 10px 16px;filter:saturate(.85) contrast(1.05);box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.detail-img{background:#04060a;float:right;width:158px;height:228px;object-fit:cover;object-position:50% 14%;border-radius:8px;border:1px solid #363e44;margin:0 0 10px 16px;filter:saturate(.85) contrast(1.05);box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .save-box{margin-top:16px;background:var(--glass-panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .save-box textarea{width:100%;min-height:64px;background:#0a0d0f;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px}
 .result-hero{position:relative;text-align:center;padding:36px 18px;border:1px solid #363e44;border-radius:12px;overflow:hidden;
@@ -383,27 +403,24 @@ input[type=range]{width:100%;height:44px;accent-color:#c79a4b;cursor:pointer}
   .mirror{width:112px;height:40px;top:6px;right:27%}
   .mirror.avoid{transform:translateX(-124px)}
   .mirror-face{width:50px;height:40px;right:8px}
-  .blind-l1{width:32px;height:32px;left:6px;top:36%}
-  .blind-l2{width:24px;height:24px;left:10px;top:58%}
+  /* 左盲點鏡上移、第二顆收起，避免壓到左移後的站牌 */
+  .blind-l1{width:32px;height:32px;left:6px;top:29%}
+  .blind-l2{display:none}
   .blind-r{width:30px;height:30px;right:6px;top:42%}
-  .handrail{right:25%;width:6px}
+  .handrail{right:33.4%;width:6px}
+  .door-frame{width:34%}
   .monitor{display:none}
   .windshield{height:29dvh;min-height:212px}
   .pillar{width:27px}
-  .signpost{right:27%;bottom:6%}
-  .signpost .pole{height:44px;width:7px}
-  .signpost .sign{font-size:20px;padding:7px 11px 8px;min-width:134px;border-width:2.5px}
-  .signpost .sign small{font-size:9px;letter-spacing:.3em}
-  .signpost .sign em{font-size:10px}
-  .stop-banner{left:8px;bottom:8px;padding:6px 13px 7px;gap:7px}
-  .stop-banner .sb-count{font-size:11px}
-  .stop-banner .sb-name{font-size:18px}
-  .passenger.spot-door{right:2%}
-  .passenger.spot-aisle{right:12%}
-  .passenger.spot-outside{right:54%;height:78%}
-  .passenger.spot-outside.short{height:66%}
-  .passenger.spot-outside.tall{right:57%}
-  .passenger.spot-aisle.tall{right:10%}
+  /* 手機站牌縮小靠左（右緣約 x38%）；車門區加寬至 34%，
+     乘客在車門區內仍可辨識，站牌留在左側擋風玻璃區 */
+  .signpost{right:62%;bottom:7%}
+  .signpost .pole{height:36px;width:7px}
+  .signpost .sign{font-size:16.5px;padding:6px 7px 7px;min-width:102px;border-width:2.5px;letter-spacing:.06em}
+  .signpost .sign small{font-size:8.5px;letter-spacing:.26em}
+  .signpost .sign em{font-size:9.5px}
+  .stop-banner{left:8px;bottom:8px;padding:6px 12px 7px}
+  .stop-banner .sb-name{font-size:17.5px}
   .seatbacks{right:-36px;bottom:-24px}
   .seatbacks i{width:54px;height:62px}
   .dash{gap:10px;padding:6px 12px 10px}
@@ -427,14 +444,27 @@ input[type=range]{width:100%;height:44px;accent-color:#c79a4b;cursor:pointer}
   .detail-img{width:118px;height:172px}
 }
 @media(max-width:520px){.result-btns{grid-template-columns:1fr}.choices{gap:9px}}
+/* 窄桌面/平板：站名標籤改直式堆疊，寬度收窄不碰站牌柱與人物腳邊 */
+@media(max-width:900px){
+  .stop-banner{flex-direction:column;align-items:flex-start;gap:1px;padding:6px 12px 7px;max-width:36%}
+  .stop-banner .sb-count{font-size:11px}
+  .stop-banner .sb-name{font-size:16.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+}
 @media(orientation:landscape) and (max-height:560px){
   .windshield{height:52dvh;min-height:220px}
   .mirror{width:150px;height:46px;top:6px}
   .mirror.avoid{transform:translateX(-162px)}
   .mirror-face{width:56px;height:46px}
-  .passenger.spot-outside{height:78%}
-  .passenger.spot-outside.tall{right:calc(29.5% + 184px)}
+  /* 橫向矮擋風玻璃：站牌同步縮小，牌面不衝出上緣 */
+  .signpost{bottom:6%}
+  .signpost .pole{height:38px}
+  .signpost .sign{font-size:19px;padding:7px 11px 8px;min-width:150px}
   .hero h1{font-size:56px}
+}
+/* 681–760px：桌面版後照鏡左移 300px 會讓鏡面左緣被裁切，
+   此區間只左移 180px，鏡面完整留在畫面內且不碰右側車門區乘客 */
+@media(min-width:681px) and (max-width:760px){
+  .mirror.avoid{transform:translateX(-180px)}
 }
 
 /* ---------- SCP mode : foundation document ---------- */
@@ -483,7 +513,7 @@ body.scp-mode .detail{border-radius:6px}
 .manifest-table{border:1px solid #3d3d3d;border-radius:4px;overflow:hidden;margin:14px 0}
 .manifest-row{display:flex;align-items:center;gap:14px;padding:10px 14px;background:#101010;border-top:1px solid #2c2c2c}
 .manifest-row:first-child{border-top:none}
-.manifest-row img{width:52px;height:68px;object-fit:cover;object-position:50% 16%;border-radius:3px;border:1px solid #3a3a3a;flex:none}
+.manifest-row img{background:#04060a;width:52px;height:68px;object-fit:cover;object-position:50% 16%;border-radius:3px;border:1px solid #3a3a3a;flex:none}
 .manifest-row .blank-thumb{width:52px;height:68px;flex:none;border:1px dashed #555;border-radius:3px;background:#0a0a0a}
 .manifest-row .m-id{font-weight:900;letter-spacing:.06em;color:#fff;white-space:nowrap}
 .manifest-row .m-name{color:#ddd;flex:1;min-width:0}
@@ -534,9 +564,13 @@ body[data-lang="en"] .hero h1{font-size:clamp(40px,8vw,72px);letter-spacing:.03e
 body[data-lang="en"] .hero .kicker,body[data-lang="ko"] .hero .kicker{letter-spacing:.16em}
 body[data-lang="en"] .route .diff,body[data-lang="ko"] .route .diff{letter-spacing:.08em}
 body[data-lang="en"] .led{letter-spacing:.03em;font-size:clamp(15px,2.6vw,22px)}
+body[data-lang="en"] .stop-banner .sb-name{font-size:16px;letter-spacing:.04em}
 body[data-lang="en"] .led .led-pre{letter-spacing:.08em}
-body[data-lang="en"] .signpost .sign{font-size:19px;line-height:1.3;max-width:240px;overflow-wrap:break-word}
-body[data-lang="ko"] .signpost .sign{max-width:240px;overflow-wrap:break-word}
+body[data-lang="en"] .signpost .sign{font-size:19px;line-height:1.3;max-width:240px;white-space:normal;overflow-wrap:break-word}
+body[data-lang="en"] .signpost .sign small{letter-spacing:.18em}
+body[data-lang="en"] .signpost .sign em{letter-spacing:.1em}
+body[data-lang="en"] .mirror .mirror-label{font-size:9px;letter-spacing:.08em;white-space:nowrap}
+body[data-lang="ko"] .signpost .sign{max-width:240px;white-space:normal;overflow-wrap:break-word}
 body[data-lang="en"] .scp-entry::before{content:"CLASSIFIED";letter-spacing:.18em}
 body[data-lang="en"] .doc-head::before{content:"CLASSIFIED";letter-spacing:.18em}
 body[data-lang="en"] .brief-doc::before{content:"MANIFEST";letter-spacing:.18em}
@@ -553,7 +587,9 @@ body[data-lang="ko"] .brief-doc::before{content:"수송 목록"}
 .farebox .fb-lab{white-space:normal;overflow-wrap:break-word;line-height:1.3}
 body[data-lang="ja"] .farebox .fb-lab,body[data-lang="en"] .farebox .fb-lab{font-size:10.5px;letter-spacing:.02em}
 @media(max-width:640px){
-  body[data-lang="en"] .signpost .sign{font-size:15px;max-width:170px;min-width:118px}
+  body[data-lang="en"] .signpost .sign{font-size:14.5px;max-width:124px;min-width:102px}
+  /* 英文手機站牌只留站名，副標行收起避免牌面過高被柱子/盲點鏡吃掉 */
+  body[data-lang="en"] .signpost .sign small,body[data-lang="en"] .signpost .sign em{display:none}
   body[data-lang="en"] .hero h1{font-size:clamp(36px,11vw,52px)}
   .lang-bar button{padding:6px 9px;font-size:13.5px}
 }
@@ -566,7 +602,6 @@ body[data-lang="ja"] .farebox .fb-lab,body[data-lang="en"] .farebox .fb-lab{font
 <script src="assets/a6.js"></script>
 <script src="assets/a7.js"></script>
 <script src="assets/a8.js"></script>
-<script src="assets/a9.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -810,6 +845,61 @@ var SPOT={"TW-01":"outside","TW-02":"outside","TW-03":"door","TW-04":"aisle","TW
  "NW-01":"aisle","NW-02":"outside","NW-03":"door","NW-04":"aisle","NW-05":"aisle",
  "NW-06":"aisle","NW-07":"door","NW-08":"aisle","NW-09":"aisle","NW-10":"door",
  "NW-11":"aisle","NW-12":"outside","NW-13":"aisle","NW-14":"door","NW-15":"aisle"};
+/* 逐名立繪站位參數 [可見框左,上,右,下（佔圖比例）, 圖長寬比, 可見高上限%]
+   立繪已去背（透明底），可見框依 alpha 實際量測（含籃子/尾巴/武器/雙人寬度）。
+   所有乘客一律站在右側車門玻璃區（黃色區域）內、圖層在門框之上，
+   可見框完整落在車門區內置中，不被門框/畫面邊緣裁切。見 layoutPassenger。 */
+var CHAR_FIT={
+ "TW-01":[0.2017,0.0467,0.755,0.7778,0.6667,74], "TW-02":[0.2733,0.0144,0.7033,0.87,0.6667,89], "TW-03":[0.1717,0.01,0.8267,0.9033,0.6667,92], "TW-04":[0.0,0.06,0.6367,0.9611,0.6667,87],
+ "TW-05":[0.115,0.0278,0.8833,1.0,0.6667,92], "JP-01":[0.2333,0.0122,0.775,1.0,0.6667,92], "JP-02":[0.04,0.0756,0.7383,0.9,0.6667,87], "JP-03":[0.12,0.0322,0.8767,0.9956,0.6667,76],
+ "JP-04":[0.2617,0.0333,0.7383,0.9722,0.6667,74], "JP-05":[0.33,0.0,0.7117,0.9356,0.6667,96], "NW-16":[0.0,0.0533,0.9783,0.7978,0.6667,96], "JP-07":[0.2833,0.0489,0.775,0.9589,0.6667,87],
+ "JP-08":[0.1083,0.0056,0.8967,1.0,0.6667,87], "JP-09":[0.1267,0.0644,0.985,1.0,0.6667,89], "JP-10":[0.165,0.0056,0.72,1.0,0.6667,87], "NW-01":[0.1333,0.0289,0.8783,0.9644,0.6667,96],
+ "NW-02":[0.0067,0.08,0.94,0.96,0.6667,96], "NW-03":[0.0817,0.0411,0.82,0.9789,0.6667,92], "NW-04":[0.2133,0.0611,0.7983,0.9889,0.6667,87], "NW-05":[0.0,0.0,1.0,1.0,0.6667,87],
+ "NW-06":[0.1183,0.0,0.8867,1.0,0.6667,87], "NW-07":[0.15,0.0689,0.815,0.8544,0.6667,92], "NW-08":[0.115,0.0356,0.88,1.0,0.6667,87], "NW-09":[0.1417,0.0289,0.8817,1.0,0.6667,87],
+ "NW-10":[0.1433,0.0867,0.8783,0.9722,0.6667,76], "NW-11":[0.0133,0.0256,0.9367,0.9511,0.6667,78], "NW-12":[0.245,0.0756,0.9,1.0,0.6667,89], "NW-13":[0.1067,0.1156,0.9017,1.0,0.6667,74],
+ "NW-14":[0.18,0.0278,0.7983,0.9944,0.6667,92], "NW-15":[0.2267,0.0611,0.785,0.9922,0.6667,87], "SCP-999":[0.0683,0.3356,0.935,0.8067,0.6667,70], "SCP-131":[0.22,0.3467,0.7617,0.8244,0.6667,70],
+ "SCP-2295":[0.0467,0.1656,0.9133,1.0,0.6667,70], "SCP-458":[0.0333,0.3233,1.0,0.9378,0.6667,72], "SCP-871":[0.13,0.4633,0.8717,0.81,0.6667,72], "SCP-426":[0.035,0.2556,0.955,0.8278,0.6667,72],
+ "SCP-500":[0.0283,0.3511,0.6983,0.6622,0.6667,70], "SCP-173":[0.1317,0.0489,0.8817,1.0,0.6667,96], "SCP-049":[0.17,0.0356,0.905,0.9056,0.6667,92], "SCP-035":[0.18,0.1089,0.7417,0.8867,0.6667,76],
+ "SCP-053":[0.2467,0.0978,0.72,0.8356,0.6667,70], "SCP-1048":[0.1483,0.3367,0.7917,0.8756,0.6667,70], "SCP-1471":[0.3217,0.38,0.6733,0.7744,0.6667,74], "SCP-513":[0.1867,0.4022,0.6233,0.7656,0.6667,78],
+ "SCP-860":[0.0917,0.3656,0.9,0.7044,0.6667,74], "SCP-294":[0.2167,0.0567,0.8783,0.9,0.6667,76], "SCP-2662":[0.3183,0.4,0.7383,0.8322,0.6667,87], "SCP-4999":[0.0,0.1244,0.7433,0.6733,0.6667,87],
+ "SCP-096":[0.05,0.13,0.8533,1.0,0.6667,96], "SCP-106":[0.0967,0.1367,0.8983,0.8122,0.6667,96], "SCP-939":[0.0,0.1944,1.0,0.8678,0.6667,96], "SCP-895":[0.0783,0.06,0.8983,0.8567,0.6667,96],
+ "SCP-2521":[0,0,1,1,0.6667,92], "SCP-6262":[0.0283,0.1333,0.9317,0.81,0.6667,93], "SCP-079":[0.15,0.3111,0.98,0.9789,0.6667,74], "SCP-055":[0.415,0.3444,0.585,0.7878,0.6667,78],
+ "SCP-093":[0.0667,0.5711,0.5667,0.7156,0.6667,78], "SCP-682":[0.165,0.2344,0.9533,0.7589,0.6667,96], "SCP-076":[0.1267,0.4811,0.89,0.9222,0.6667,96], "SCP-3008":[0,0,1,1,0.6667,92],
+ "human-nurse":[0.279,0.0489,0.7902,0.9926,0.6637,92], "human-delivery":[0.0357,0.0348,0.8103,0.9865,0.5028,92], "human-drunk":[0.1674,0.037,0.8973,0.982,0.5028,92], "human-elder":[0.1585,0.0595,0.8371,0.9809,0.5028,92]
+};
+var passengerKey=null;
+function fitPassenger(key){passengerKey=key;layoutPassenger();}
+function layoutPassenger(){
+  var p=document.getElementById("passenger"),ws=document.getElementById("windshield");
+  if(!p||!ws||!passengerKey)return;
+  var f=CHAR_FIT[passengerKey];if(!f)return;
+  var door=ws.querySelector(".door-frame");
+  var wr=ws.getBoundingClientRect(),dr=door.getBoundingClientRect();
+  if(!wr.width||!dr.width)return;
+  var zoneW=dr.width,centerX=(dr.left-wr.left)+zoneW/2;
+  var bl=f[0],bt=f[1],br=f[2],bb=f[3],ar=f[4],cap=f[5];
+  var imgW,imgH,left,bottom;
+  if(p.classList.contains("panel")){
+    /* 場景型（2521/3008）：框景面板完整落在車門區內 */
+    imgW=zoneW*0.92;imgH=wr.height*0.92;
+    left=centerX-imgW/2;bottom=wr.height*0.04;
+    p.style.height=imgH+"px";
+  }else{
+    var visWF=Math.max(br-bl,0.05),visHF=Math.max(bb-bt,0.05);
+    imgW=Math.min((zoneW*0.9)/visWF,(wr.height*cap/100)/(visHF/ar));
+    imgH=imgW/ar;
+    left=centerX-(imgW*visWF)/2-bl*imgW;
+    bottom=wr.height*0.012-(1-bb)*imgH;
+    p.style.height="auto";
+  }
+  p.style.width=imgW+"px";
+  p.style.left=left+"px";
+  p.style.right="auto";
+  p.style.bottom=bottom+"px";
+  p.style.setProperty("--bl",bl);
+  p.style.setProperty("--tx",1-br);
+}
+window.addEventListener("resize",layoutPassenger);
 /* 路線主題池：每名乘客至少歸一條主題路線。主題池合計約 70%，跨線客串合計約 30%。 */
 var THEME_POOLS={
  oldtown:["TW-04","TW-05","JP-01","JP-04","JP-10","NW-01","NW-02","NW-03","NW-09","NW-11","NW-13"],
@@ -1425,7 +1515,7 @@ function artSrc(g){
   return __A["char-"+g.id.toLowerCase()+".webp"];
 }
 function ghostArt(g){
-  return '<img class="char-img" src="'+artSrc(g)+'" alt="乘客身影" draggable="false">';
+  return '<img class="char-img" data-char="'+g.id+'" src="'+artSrc(g)+'" alt="乘客身影" draggable="false">';
 }
 function humanArt(h){
   return '<img class="char-img" src="'+__A["char-"+(HUMAN_IMG[h.name]||"human-nurse")+".webp"]+'" alt="等車的乘客" draggable="false">';
@@ -2560,8 +2650,15 @@ function nextStop(){
     p.className="passenger spot-"+spot+
       (((g.id==="JP-05"||g.id==="NW-01"||g.id==="NW-02"||g.id==="NW-16")||g.size==="tall")?" tall":"")+
       (((g.id==="TW-01"||g.id==="JP-04"||g.id==="JP-03"||g.id==="NW-10"||g.id==="NW-11"||g.id==="NW-13")||g.size==="short")?" short":"");
+    /* 特殊角色半透明（座敷童子/惡意APP/不可記錄/守候者），其餘立繪清晰不透明；
+       場景型（2521/3008）以框景面板呈現在車門區內 */
+    p.classList.toggle("ghostly",["JP-04","SCP-1471","SCP-2521","SCP-4999"].indexOf(g.id)>=0);
+    p.classList.toggle("panel",["SCP-2521","SCP-3008"].indexOf(g.id)>=0);
+    fitPassenger(g.id);
     p.innerHTML=ghostArt(g);
-    $("mirror").classList.toggle("avoid",spot!=="outside");
+    /* 鏡中人影只在劇情事件出現（見 showDecision），平常不複製乘客；
+       所有站位鏡子都左移避讓，頭頂/帽子/高帽不被鏡面遮擋 */
+    $("mirror").classList.add("avoid");
     $("seatbacks").classList.toggle("hidden",spot!=="aisle");
     $("subtitle").textContent=(s.chain?"[連鎖事件："+s.chainLabel+"] ":"")+
       (run.mode==="scp"?"[檢查點：":"[報站：")+s.station+"] "+subtitleFor(s)+
@@ -2581,6 +2678,7 @@ function nextStop(){
     save.humansSeen[s.h.name]=true;persist();
     run.manifest.push({name:s.h.name,station:s.station,isNew:false,status:null,kind:"human"});
     p.className="passenger spot-door";
+    fitPassenger(HUMAN_IMG[s.h.name]||"human-nurse");
     p.innerHTML=humanArt(s.h);
     $("mirror").classList.add("avoid");
     $("seatbacks").classList.add("hidden");
@@ -2614,6 +2712,7 @@ function showDecision(){
   else if(s.kind==="ghost")$("narration").textContent=s.g.intro.split(s.g.station).join(s.station)+" "+prompt;
   else $("narration").textContent=s.h.intro+" "+prompt;
   $("passenger").classList.toggle("approach",run.decIdx>0);
+  /* 鏡中線索事件：紅衣小女孩/狼人/173 在第二段、513 在第一段才在鏡中現身；093 鏡面變成紅海廢墟 */
   var MIRROR_FACE={"TW-02":1,"NW-16":1,"SCP-173":1,"SCP-513":0};
   var mir=$("mirror"),mf=$("mirror-face");
   var voidMirror=s.kind==="ghost"&&s.g.id==="SCP-093"&&run.decIdx===1;
@@ -2869,7 +2968,8 @@ function playEnding(success){
       setStationUI(scp?"設施正門":"總站",scp?"交接點":"終點站",run.route.name);
       $("dash-stop").textContent=scp?"設施正門（交接）":"總站（回庫）";
       $("dash-clock").textContent=clockText();
-      $("passenger").style.opacity="0";
+      /* 淡出加在圖片本身而非容器，screen 混色才不會在淡出時閃出黑框 */
+      var pi=$("passenger").firstElementChild;if(pi)pi.style.opacity="0";
       $("mirror-face").innerHTML="";$("seatbacks").classList.add("hidden");
       $("subtitle").textContent=scp?"[引擎聲漸緩] 設施的燈在前方":"[引擎聲漸緩] 總站的燈在前方";
       $("narration").textContent=scp
